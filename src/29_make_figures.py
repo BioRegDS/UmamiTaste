@@ -412,7 +412,7 @@ def groups_figure(out, g):
         panel(ax,letter,title,x=-.07,y=1.062)
     fig.legend(*prev.get_legend_handles_labels(),loc="lower center",bbox_to_anchor=(.54,.006),
                ncol=2,frameon=False,handletextpad=.2)
-    render(fig,out,"ESM_1",supplementary=True)
+    render(fig,out,"Supplementary_Figure_S1",supplementary=True)
 
 
 def inputs(root, out):
@@ -468,7 +468,7 @@ def main():
     pair_comparison(out,pairs,d["pairs_subset"],examples)
     shown=map_values(out,pairs.set_index("pair_id",drop=False).loc[examples],d["pair_atoms"],d["atom_master"],"Fig5")
     groups_figure(out,groups)
-    shown+=map_values(out,pairs[pairs.pair_id.isin([1,11])],d["pair_atoms"],d["atom_master"],"ESM_2",supplementary=True)
+    shown+=map_values(out,pairs[pairs.pair_id.isin([1,11])],d["pair_atoms"],d["atom_master"],"Supplementary_Figure_S2",supplementary=True)
     pd.DataFrame(shown).to_csv(out/"displayed_atom_ig.csv",index=False)
 
 
