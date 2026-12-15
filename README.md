@@ -85,6 +85,74 @@ The steps below describe the order of analysis. They are **not** a fully tested 
 - The matched-pair analysis requires the preceding similarity/MCS and IG analysis outputs.
 - `src/15_make_performance_figure_v4.py` reads original training-log directories. Those logs are not distributed; the small `figure2_metrics.csv` and `figure2_physchem_smd.csv` summary tables are provided for reference, but they do not make the plotting script directly executable without its expected log inputs.
 
+## Fixed-epoch full-primary revision (scripts 22–29)
+
+This workflow reuses the saved epoch 100 checkpoint for each of the original five full-primary folds. It keeps the dataset and split assignments and runs inference without retraining. The archived checkpoints serve as a historical comparison. The fixed-epoch rule removes checkpoint selection by held-out average precision (AP), while the saved models still use the full-cohort positive-class weight of `2320/74 = 31.351`, which includes held-out label counts.
+
+| Scripts | Role |
+| --- | --- |
+| `22_revision_audit.py` | Recompute archived aggregates and audit molecule/atom alignment and checkpoint provenance. |
+| `23_compare_fixed_epoch_ig.py` | Prepare inference configs and compare fixed-epoch results with historical exports and a same-CPU control. |
+| `24_revision_carboxyl_context.py` | Analyze carboxylic-acid attribution by local environment. |
+| `25_revision_compounds_nucleotides.py`, `26_revision_pair_analysis.py` | Classify compounds, partition nucleotide attribution, and assess structural pairs. |
+| `27_run_revision_analysis.py`, `28_write_revision_report.py` | Run Stages 1–7 and generate tables and the HTML report. |
+| `29_make_revision_figures.py` | Render the workflow, statistical plots, and molecule-level attribution maps. |
+
+### Inputs and environment
+
+Run the commands below from the repository root in the compatible `kmol` Python environment. In addition to the tools listed under Software, the analysis uses NumPy, pandas, SciPy, scikit-learn, and openpyxl. Figure rendering uses Matplotlib, CairoSVG, and Ghostscript (`gs` on PATH). The archived CV audit expects a sibling kMoL checkout with source under `../kmol/src/kmol/`.
+
+This workflow requires the following local artifacts, in addition to the tracked splits and configs:
+
+- The original ChemTastesDB workbook, curated input files, and class-weight JSON. See the Data section and `INPUTS` in `src/22_revision_audit.py` for the paths.
+- The original full-primary CV log and matching fold log directories, the historical checkpoint manifest at `data/ig/full_primary_oof/best_fold_checkpoints.csv`, and the historical and epoch 100 checkpoints for each fold. The epoch 100 checkpoint must be `checkpoint.100.pt` in the same directory as the historical checkpoint. If the original CV log is available, use `python src/10_select_best_fold_checkpoints.py --log "path/to/cv.log" --output data/ig/full_primary_oof/best_fold_checkpoints.csv` to recover the historical checkpoint manifest. Keep the manifest and the five `configs/kmol/ig_full_primary/ig_fold_*.json` files consistent.
+- The archived per-fold IG exports in `data/ig/full_primary_oof_v2/`, the merged IG masters in `data/ig/analysis/`, the functional-group outputs in `data/ig/functional_group_compare/` (including `all_functional_group_long.csv`), and the fixed MCS and pair sensitivity files under `data/analysis/` and `data/ig/matched_pairs/`.
+
+These inputs are not bundled in the repository. For the archived CV log, use the path recorded in `INPUTS["cv_log"]`, or adapt that entry to the local archive. Use empty destinations for fresh runs, or preserve previous results under a different directory.
+
+### Run the archived audit and export fixed-epoch IG
+
+```bash
+conda activate kmol
+export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+
+revision_dir=results/molecular_diversity_revision
+fixed_dir="$revision_dir/epoch100_fixed"
+control_dir="$fixed_dir/device_control"
+
+python src/22_revision_audit.py --out "$revision_dir"
+```
+
+On the original archive, the audit writes its three `00_*` files and exits with code 1 because the historical checkpoint selection and class weight depended on held-out labels. Read `00_reproduction_check.csv` before continuing. The fixed-epoch workflow below addresses the checkpoint selection issue, while the class-weight limitation remains.
+
+```bash
+python src/23_compare_fixed_epoch_ig.py prepare --out "$fixed_dir/configs"
+python src/23_compare_fixed_epoch_ig.py prepare --out "$control_dir/configs" --archived-cpu
+
+for export_dir in "$fixed_dir" "$control_dir"; do
+  for fold in 0 1 2 3 4; do
+    python src/10_export_signed_ig_v2.py \
+      --config "$export_dir/configs/ig_fold_$fold.json" \
+      --fold "$fold" --output-dir "$export_dir/folds" --n-steps 100
+  done
+done
+
+python src/23_compare_fixed_epoch_ig.py compare \
+  --fixed-folds "$fixed_dir/folds" --archived-cpu-folds "$control_dir/folds" \
+  --out "$fixed_dir"
+```
+
+If the fixed and same-CPU historical fold exports are already available, reuse those two folders with `compare`. The comparison writes the combined predictions and IG, per-fold metrics, functional-group statistics, and pair contrasts to `epoch100_fixed/`.
+
+### Run the revision analyses and render figures
+
+```bash
+python src/27_run_revision_analysis.py --out "$revision_dir/stages_1_7"
+python src/29_make_revision_figures.py --out "$revision_dir/submission_figures_epoch100"
+```
+
+Script 27 orchestrates scripts 24–26 and 28. Use `--compute-only` and then `--report-only` to run its table and reporting steps separately. Script 29 reads the fixed-epoch and Stage 1–7 tables and writes vector figures, an input manifest, and the signed atom IG values shown in the maps. Figures 4–5 include historical pair contrasts for comparison. The atom colors in the maps use epoch 100 IG.
+
 ## Scaffold split files
 
 The following files record the original five-fold partitions:
@@ -104,7 +172,7 @@ The partitions are supplied to support evaluation under the original study desig
 
 ## Model evaluation and interpretation
 
-The study assessed discrimination under five-fold scaffold-disjoint cross-validation. Reported mean performance values are summarized below; standard deviations reflect variation across folds.
+The table below records the historical five-fold scaffold-disjoint evaluation. The full-primary fixed-epoch revision above yielded a mean ROC AUC of 0.9419 and a mean AP of 0.6462.
 
 | Dataset | ROC-AUC | PR-AUC |
 | --- | --- | --- |
