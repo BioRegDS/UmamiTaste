@@ -49,7 +49,7 @@ UmamiTaste/
 ├── README.md
 ├── umami_criterions.py
 ├── src/                              # Data processing, analysis, and plotting
-├── figures/                          # Fixed-epoch figures in vector formats
+├── figures/                          # Fixed-epoch figures (PDF)
 ├── configs/
 │   └── kmol/
 │       ├── umami_strict_scaffold_cv.json
@@ -158,17 +158,15 @@ Script 27 orchestrates scripts 24–26 and 28. Use `--compute-only` and then `--
 
 The [figure files](figures/) were rendered with the [figure-generation script](src/29_make_figures.py). No generative AI was used to create the figure graphics. The study workflow schematic was drawn in code with Matplotlib. The plots and integrated gradients (IG) maps were rendered directly from the fixed epoch 100 analysis outputs. RDKit draws the standardized molecular structures, and the atom colors encode the stored signed IG values. Figures 4 and 5 also show historical pair contrasts alongside the fixed-epoch results.
 
-| Figure | Content | PDF | SVG |
-| --- | --- | --- | --- |
-| Fig. 1 | Fixed-epoch analysis workflow | [PDF](figures/Fig1.pdf) | [SVG](figures/Fig1.svg) |
-| Fig. 2 | ROC and precision–recall curves across five scaffold folds | [PDF](figures/Fig2.pdf) | [SVG](figures/Fig2.svg) |
-| Fig. 3 | Carboxylic-acid attribution by local molecular environment | [PDF](figures/Fig3.pdf) | [SVG](figures/Fig3.svg) |
-| Fig. 4 | Historical and fixed-epoch contrasts across 31 structural pairs | [PDF](figures/Fig4.pdf) | [SVG](figures/Fig4.svg) |
-| Fig. 5 | Atom IG maps for pairs with opposite directions of reversal | [PDF](figures/Fig5.pdf) | [SVG](figures/Fig5.svg) |
-| Online Resource 1 | Functional-group prevalence and attribution | [PDF](figures/ESM_1.pdf) | [SVG](figures/ESM_1.svg) |
-| Online Resource 2 | Atom IG maps for pairs with a consistent positive contrast | [PDF](figures/ESM_2.pdf) | [SVG](figures/ESM_2.svg) |
-
-EPS versions of Figures 1–5 are also available in the [figure directory](figures/).
+| Figure | Content | PDF |
+| --- | --- | --- |
+| Fig. 1 | Fixed-epoch analysis workflow | [PDF](figures/Fig1.pdf) |
+| Fig. 2 | ROC and precision–recall curves across five scaffold folds | [PDF](figures/Fig2.pdf) |
+| Fig. 3 | Carboxylic-acid attribution by local molecular environment | [PDF](figures/Fig3.pdf) |
+| Fig. 4 | Historical and fixed-epoch contrasts across 31 structural pairs | [PDF](figures/Fig4.pdf) |
+| Fig. 5 | Atom IG maps for pairs with opposite directions of reversal | [PDF](figures/Fig5.pdf) |
+| Supplementary Figure S1 | Functional-group prevalence and attribution | [PDF](figures/Supplementary_Figure_S1.pdf) |
+| Online Resource 2 | Atom IG maps for pairs with a consistent positive contrast | [PDF](figures/ESM_2.pdf) |
 
 ## Scaffold split files
 
