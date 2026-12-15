@@ -166,7 +166,7 @@ The [figure files](figures/) were rendered with the [figure-generation script](s
 | Fig. 4 | Historical and fixed-epoch contrasts across 31 structural pairs | [PDF](figures/Fig4.pdf) |
 | Fig. 5 | Atom IG maps for pairs with opposite directions of reversal | [PDF](figures/Fig5.pdf) |
 | Supplementary Figure S1 | Functional-group prevalence and attribution | [PDF](figures/Supplementary_Figure_S1.pdf) |
-| Online Resource 2 | Atom IG maps for pairs with a consistent positive contrast | [PDF](figures/ESM_2.pdf) |
+| Supplementary Figure S2 | Atom IG maps for pairs with a consistent positive contrast | [PDF](figures/Supplementary_Figure_S2.pdf) |
 
 ## Scaffold split files
 
