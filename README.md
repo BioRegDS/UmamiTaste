@@ -49,6 +49,7 @@ UmamiTaste/
 ├── README.md
 ├── umami_criterions.py
 ├── src/                              # Data processing, analysis, and plotting
+├── figures/                          # Fixed-epoch figures in vector formats
 ├── configs/
 │   └── kmol/
 │       ├── umami_strict_scaffold_cv.json
@@ -152,6 +153,22 @@ python src/29_make_figures.py --out "$analysis_dir/figures"
 ```
 
 Script 27 orchestrates scripts 24–26 and 28. Use `--compute-only` and then `--report-only` to run its table and reporting steps separately. Script 29 reads the fixed-epoch and structural-analysis tables and writes vector figures, an input manifest, and the signed atom IG values shown in the maps. Figures 4–5 include historical pair contrasts for comparison. The atom colors in the maps use epoch 100 IG.
+
+### Fixed-epoch figures
+
+The [figure files](figures/) were rendered with the [figure-generation script](src/29_make_figures.py). No generative AI was used to create the figure graphics. The study workflow schematic was drawn in code with Matplotlib. The plots and integrated gradients (IG) maps were rendered directly from the fixed epoch 100 analysis outputs. RDKit draws the standardized molecular structures, and the atom colors encode the stored signed IG values. Figures 4 and 5 also show historical pair contrasts alongside the fixed-epoch results.
+
+| Figure | Content | PDF | SVG |
+| --- | --- | --- | --- |
+| Fig. 1 | Fixed-epoch analysis workflow | [PDF](figures/Fig1.pdf) | [SVG](figures/Fig1.svg) |
+| Fig. 2 | ROC and precision–recall curves across five scaffold folds | [PDF](figures/Fig2.pdf) | [SVG](figures/Fig2.svg) |
+| Fig. 3 | Carboxylic-acid attribution by local molecular environment | [PDF](figures/Fig3.pdf) | [SVG](figures/Fig3.svg) |
+| Fig. 4 | Historical and fixed-epoch contrasts across 31 structural pairs | [PDF](figures/Fig4.pdf) | [SVG](figures/Fig4.svg) |
+| Fig. 5 | Atom IG maps for pairs with opposite directions of reversal | [PDF](figures/Fig5.pdf) | [SVG](figures/Fig5.svg) |
+| Online Resource 1 | Functional-group prevalence and attribution | [PDF](figures/ESM_1.pdf) | [SVG](figures/ESM_1.svg) |
+| Online Resource 2 | Atom IG maps for pairs with a consistent positive contrast | [PDF](figures/ESM_2.pdf) | [SVG](figures/ESM_2.svg) |
+
+EPS versions of Figures 1–5 are also available in the [figure directory](figures/).
 
 ## Scaffold split files
 
