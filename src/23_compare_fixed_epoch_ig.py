@@ -35,15 +35,15 @@ PAIR_SUBSETS = {
 }
 
 
-def revision_module():
-    path = ROOT / "src/22_revision_audit.py"
-    spec = importlib.util.spec_from_file_location("revision_audit", path)
+def audit_module():
+    path = ROOT / "src/22_audit_full_primary.py"
+    spec = importlib.util.spec_from_file_location("full_primary_audit", path)
     loaded = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(loaded)
     return loaded
 
 
-audit = revision_module()
+audit = audit_module()
 
 
 def digest(path):

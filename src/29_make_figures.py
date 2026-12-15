@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render revision figures from the fixed-epoch exports and archived pair contrasts."""
+"""Render figures from the fixed-epoch exports and archived pair contrasts."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -416,9 +416,9 @@ def groups_figure(out, g):
 
 
 def inputs(root, out):
-    base=root/"results/molecular_diversity_revision"
+    base=root/"results/full_primary_analysis"
     fixed=base/"epoch100_fixed"
-    stages=base/"stages_1_7"
+    stages=base/"structural_analysis"
     paths={
         "prediction":fixed/"epoch100_oof_predictions.csv",
         "metric":fixed/"prediction_metrics_fold_mean.csv",

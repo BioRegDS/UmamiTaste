@@ -8,7 +8,7 @@ import pandas as pd
 from rdkit import Chem
 from rdkit.Chem.MolStandardize import rdMolStandardize
 
-core = import_module("24_revision_carboxyl_context")
+core = import_module("24_analyze_carboxyl_context")
 DOMINANT = "O=c1[nH]cnc2c1ncn2C1CCCO1"
 MOTIFS = {
     "carboxylic_acid": core.ACID, "carboxylate": core.CARBOXYLATE,

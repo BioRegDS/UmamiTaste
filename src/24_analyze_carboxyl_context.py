@@ -12,8 +12,8 @@ from rdkit.Chem import rdMolDescriptors
 from scipy.stats import mannwhitneyu, spearmanr
 
 ROOT = Path(os.environ.get("UMAMITASTE_ROOT", Path(__file__).resolve().parents[1]))
-REVISION = ROOT / "results/molecular_diversity_revision"
-FIXED = REVISION / "epoch100_fixed"
+ANALYSIS = ROOT / "results/full_primary_analysis"
+FIXED = ANALYSIS / "epoch100_fixed"
 ACID = "C(=O)[OX2H1]"
 CARBOXYLATE = "C(=O)[O-]"
 AMINE = "[N;!a;X3,X4;!$(N-[C,S,P]=[O,S,N]);!$(N#*)]"

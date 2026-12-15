@@ -12,9 +12,9 @@ import pandas as pd
 import rdkit
 import scipy
 
-core = import_module("24_revision_carboxyl_context")
-chemistry = import_module("25_revision_compounds_nucleotides")
-pair_def = import_module("26_revision_pair_analysis")
+core = import_module("24_analyze_carboxyl_context")
+chemistry = import_module("25_analyze_compounds_nucleotides")
+pair_def = import_module("26_analyze_structural_pairs")
 DB = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8991844/"
 ASP = "https://www.jstage.jst.go.jp/article/nogeikagaku1924/65/2/65_2_163/_article/-char/en"
 RECEPTOR = "https://doi.org/10.1073/pnas.0810174106"
@@ -326,7 +326,7 @@ def input_manifest(out):
     comparison_report = "epoch100_checkpoint_comparison_ja.html"
     if (core.FIXED / comparison_report).is_file():
         fixed.append(comparison_report)
-    paths = [core.ROOT / p for p in sources] + [core.REVISION / p for p in prior] + [core.FIXED / p for p in fixed]
+    paths = [core.ROOT / p for p in sources] + [core.ANALYSIS / p for p in prior] + [core.FIXED / p for p in fixed]
     paths += sorted(Path(__file__).parent.glob("2[4-8]_*.py"))
     rows = []
     for p in paths:
@@ -368,33 +368,26 @@ def report(out):
     ]
     for filename,title,content in reports:
         core.save(out,filename,f"# {title}\n\n{content}\n")
-    purpose = """Molecular Diversityの編集コメントに対応し、学習済みGNNの帰属を、既報の構造–うま味関係、今回の定量的な計算所見、化学仮説候補に結び付けた。全Stageで固定した5 scaffold foldのepoch 100のOOF予測とノードIGを主解析に使用した。旧checkpointのIGはペア解析と感度比較で使用した。"""
+    purpose = """学習済みGNNがうま味予測に使う構造情報を、既報の構造–うま味関係と照らし合わせて検討した。5つのscaffold foldのepoch 100で得たOOF予測とノードIGを主解析に使用した。旧checkpointのIGはペア解析と感度比較で使用した。"""
     audit = """Stage 0は全2,394分子（うま味74、非うま味2,320）、旧カルボキシ基18／544、旧signed IG中央値4.189／1.462（BH q＝0.0342）、31ペア中27組を再現した。化合物ID・fold・原子インデックスの照合は一致。元のcheckpointがテストfoldのPR-AUCで選ばれていたため、保存済み最終epoch 100を各foldで一律使用して予測・57,021原子のIGを再出力した。旧checkpointのCPU対照では分類と31組の符号が一致し、原子signed IGのSpearman ρは0.99997。旧と固定のfold平均PR-AUCは0.7221／0.6462。詳細は元プロジェクトのStage 0監査と固定epoch 100の比較報告書に収載。"""
     limits = """全データ2,394分子由来のクラス重み `pos_weight=2320/74=31.351351` は元の学習済みcheckpointに残る。外側テストデータの陽性・陰性の総数が重みに反映されている。固定epochの方式でテストPR-AUCによるcheckpoint選択は省いたが、クラス重みの影響の大きさは既存checkpointでは分離できない。学習部分だけの重みはfold 0〜4で28.969、44.381、29.429、29.429、28.969。統計結果は固定モデル・固定コホートの探索的所見として扱う。
 
 IGはグラフ接続と分子記述子を固定した、全ゼロのノード特徴baselineからのlogit差に対する帰属。結合自由エネルギー、受容体への親和性、官能の因果効果に相当する量ではない。グラフは立体化学を表現せず、標準化時に塩を親化合物へ統合した。味覚ラベルは単独呈味と増強を混在させるため、塩形・濃度・pH・併用物の異なる文献条件に留意する。
 
 カルボキシ基陽性18分子、芳香族カルボキシ基陽性0、同型非うま味の糖リン酸型0などの小標本制約がある。固定の正規化IGを含む下位集団は探索的。31組の登録ペアは分子を再使用し、MCSの外側の違いが複合的な場合がある。支配的なpurine scaffold除外は保存データからの事後解析である。"""
-    manuscript = """### Methods候補
-
-For the attribution sensitivity analysis, we used the fixed final epoch (epoch 100) for all five existing scaffold folds. We extracted node-feature integrated gradients for the umami logit with a zero-feature baseline and held graph connectivity and molecular descriptors fixed. Analyses retained the original compound labels, atom indices, and molecular pair mappings. The loss weight of the saved models was derived from the full dataset and includes label counts from the held-out folds.
-
-### Results / Discussion候補
-
-In the fixed-epoch analysis, carboxylic acid carriers labeled umami showed higher molecule-level signed attribution than other carriers (medians 3.843 versus 2.122; BH q = 0.0223). The direction persisted after normalizing by each molecule’s total absolute attribution. The α-amino acid-associated carboxyl subgroup did not show the same direction (4.305 versus 4.623; BH q = 0.105). The count of pairs with higher signed attribution in the umami-specific region declined from 27 of 31 to 19 of 31 under fixed-epoch inference, with 10 direction reversals. For the Theogallin example, attribution was distributed across both the galloyl and quinic regions; the observed pair supports a hypothesis for sensory testing in a matched series. Attribution quantifies model behavior relative to its baseline and should be discussed together with the sensory evidence for taste enhancement."""
-    run = f"""固定epochと旧checkpointの再出力は前回の解析で保存したものを使用。解析スクリプトは `src/24_revision_carboxyl_context.py`、`src/25_revision_compounds_nucleotides.py`、`src/26_revision_pair_analysis.py`、`src/27_run_revision_analysis.py`、`src/28_write_revision_report.py`。環境はPython {sys.version.split()[0]}、pandas {pd.__version__}、NumPy {np.__version__}、SciPy {scipy.__version__}、RDKit {rdkit.__version__}、openpyxl（元DBのExcel読込）。入力・スクリプト一覧とSHA-256は `07_input_and_script_manifest.csv` を参照。このコマンドは保存された予測とIGを読み込む。
+    run = f"""固定epochと比較用checkpointの保存済み出力を使用した。解析スクリプトは `src/24_analyze_carboxyl_context.py`、`src/25_analyze_compounds_nucleotides.py`、`src/26_analyze_structural_pairs.py`、`src/27_run_attribution_analysis.py`、`src/28_write_attribution_report.py`。環境はPython {sys.version.split()[0]}、pandas {pd.__version__}、NumPy {np.__version__}、SciPy {scipy.__version__}、RDKit {rdkit.__version__}、openpyxl（元DBのExcel読込）。入力・スクリプト一覧とSHA-256は `07_input_and_script_manifest.csv` を参照。このコマンドは保存された予測とIGを読み込む。
 
 ```
 cd ~/UmamiTaste
 conda activate kmol
-PYTHONDONTWRITEBYTECODE=1 python src/27_run_revision_analysis.py --out "$(mktemp -d)"
+PYTHONDONTWRITEBYTECODE=1 python src/27_run_attribution_analysis.py --out "$(mktemp -d)"
 ```
 
 ### 成果物
 
 """ + "\n".join(f"- {link(path.name,path.name)}" for path in sorted(out.iterdir()) if path.suffix in (".csv",".md")) + "\n- " + link("07_input_and_script_manifest.csv","07_input_and_script_manifest.csv")
     html_sections = [
-        ("purpose","追加解析の目的",purpose),("audit","再現性と固定epoch",audit),
+        ("purpose","解析の目的",purpose),("audit","再現性と固定epoch",audit),
         ("classification","74種類の分類と呈味・増強",chemicals),
         ("carboxyl","カルボキシ基の局所環境",carboxyl+"\n\n"+acid_methods),
         ("pairs","31組の構造類似ペア",pairs+"\n\n"+focus),
@@ -403,7 +396,6 @@ PYTHONDONTWRITEBYTECODE=1 python src/27_run_revision_analysis.py --out "$(mktemp
         ("discordant","逆方向を示したペア",discordant),
         ("synthesis","既知の化学・新規の計算・仮説候補",synthesis),
         ("limits","解析上の限界",limits),
-        ("manuscript","Manuscriptへの追記候補",manuscript),
         ("literature","追加文献調査",literature),("run","実行手順と結果ファイル",run),
     ]
     nav = "　".join(f'<a href="#{ident}">{html.escape(title)}</a>' for ident,title,_ in html_sections)
@@ -414,7 +406,7 @@ PYTHONDONTWRITEBYTECODE=1 python src/27_run_revision_analysis.py --out "$(mktemp
     document = f"""<!doctype html>
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UmamiTaste Molecular Diversity 再投稿向け追加解析</title>
+<title>UmamiTaste うま味予測モデルの帰属解析</title>
 <style>
 :root {{ color-scheme: light; color:#142832; background:#f4f7f6 }}
 body {{ margin:auto; max-width:74rem; padding:2rem 1.25rem; font:16px/1.7 system-ui,sans-serif }}
@@ -433,9 +425,9 @@ code {{ overflow-wrap:anywhere }}
 pre {{ overflow:auto;padding:1rem;background:#f0f5f5 }}
 @media print {{ body {{ background:white;max-width:none;padding:0 }} section,header {{ border:0;padding:0 }} h2,h3 {{ break-after:avoid }} thead {{ display:table-header-group }} }}
 </style></head>
-<body><header><h1>UmamiTaste Molecular Diversity 再投稿向け追加解析</h1>
+<body><header><h1>UmamiTaste うま味予測モデルの帰属解析</h1>
 <p class="summary">{headline}</p><nav aria-label="目次">{nav}</nav></header>
 <main>{sections}</main>
 </body></html>"""
     input_manifest(out)
-    core.save(out,"UmamiTaste_Molecular_Diversity_Revision_Report_ja.html",document+"\n")
+    core.save(out,"UmamiTaste_Attribution_Report_ja.html",document+"\n")

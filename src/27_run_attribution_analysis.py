@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Run Stages 1–7 against the exported epoch-100 and archived attributions."""
+"""Run structural attribution analyses against the exported epoch-100 and archived attributions."""
 import argparse
 from importlib import import_module
 from pathlib import Path
 
-core = import_module("24_revision_carboxyl_context")
-chemistry = import_module("25_revision_compounds_nucleotides")
-pair = import_module("26_revision_pair_analysis")
+core = import_module("24_analyze_carboxyl_context")
+chemistry = import_module("25_analyze_compounds_nucleotides")
+pair = import_module("26_analyze_structural_pairs")
 
 
 def compute(out):
@@ -30,4 +30,4 @@ if __name__ == "__main__":
     if not args.report_only:
         compute(args.out)
     if not args.compute_only:
-        import_module("28_write_revision_report").report(args.out)
+        import_module("28_write_attribution_report").report(args.out)

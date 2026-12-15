@@ -307,7 +307,6 @@ def audit(out):
 
 - 元設定に記録された最終epoch 100が全5 foldに残っている。再学習禁止の範囲で、全foldにこの固定epochを適用する方針を先に記録し、予測・IGを別の出力先に生成すれば、テストPR-AUCによるcheckpoint選択に対する感度を調べられる。この方法には、全データ由来のクラス重みへの依存が残る。
 - 独立した外側fold評価には、元の外側foldを維持し、損失のクラス重みを各学習foldのラベルから算出する。epochを事前に固定するか、外側学習データ内で選ぶ設計で予測とIGを再構築する。この対応には再学習が必要。
-- 指示書の停止条件に従い、Stage 1–7へ進んでいない。
 
 
 ## 入力と照合キー
@@ -331,8 +330,8 @@ IGは標準化した分子のグラフ、辺、分子記述子を固定し、ノ
 
 ## 実行情報
 
-- スクリプト `src/22_revision_audit.py`。入力と参照実装のパスおよびSHA-256は `00_input_file_manifest.csv`。
-- 実行コマンド `cd {ROOT} && PYTHONDONTWRITEBYTECODE=1 conda run -n kmol python src/22_revision_audit.py`。再実行時は `--out` で空の出力先を指定する。監査の停止判定は終了コード1。
+- スクリプト `src/22_audit_full_primary.py`。入力と参照実装のパスおよびSHA-256は `00_input_file_manifest.csv`。
+- 実行コマンド `cd {ROOT} && PYTHONDONTWRITEBYTECODE=1 conda run -n kmol python src/22_audit_full_primary.py`。再実行時は `--out` で空の出力先を指定する。監査の停止判定は終了コード1。
 - 実行環境は conda `kmol`、Python {sys.version.split()[0]}、RDKit {rdkit.__version__}、pandas {pd.__version__}、NumPy {np.__version__}、SciPy {scipy.__version__}、scikit-learn {sklearn_version}。
 - 生成物は `00_existing_analysis_audit.md`、`00_input_file_manifest.csv`、`00_reproduction_check.csv`。
 """)
@@ -343,7 +342,7 @@ IGは標準化した分子のグラフ、辺、分子記述子を固定し、ノ
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT / "results/molecular_diversity_revision")
+    parser.add_argument("--out", type=Path, default=ROOT / "results/full_primary_analysis")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     audit(args.out)

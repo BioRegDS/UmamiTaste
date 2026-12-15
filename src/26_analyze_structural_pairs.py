@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 from rdkit import Chem
 
-core = import_module("24_revision_carboxyl_context")
-nucleotides = import_module("25_revision_compounds_nucleotides")
+core = import_module("24_analyze_carboxyl_context")
+nucleotides = import_module("25_analyze_compounds_nucleotides")
 CHEMISTRY = {
     1: ("Phosphorylation", "Adenosine 5'-OH esterified to phosphate."),
     2: ("Carboxylic acid / amide substitution", "Glutamate side-chain carboxyl replaces glutamine carboxamide; salt and named D/L also differ."),
